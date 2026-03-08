@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TicketmasterEvents.ViewModels"
+             xmlns:models="clr-namespace:TicketmasterEvents.Models"
+             xmlns:converters="clr-namespace:TicketmasterEvents.Converters"
+             x:Class="TicketmasterEvents.Views.EventsPage"
+             Title="EventsGo"
+             BackgroundColor="White">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:BoolToColorConverter x:Key="BoolToColorConverter" />
+            <converters:BoolToTextColorConverter x:Key="BoolToTextColorConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
+
+        <Label Grid.Row="0" 
+               Text="Découvrez des événements" 
+               FontSize="24" 
+               FontAttributes="Bold" 
+               Margin="16,16,16,8" 
+               TextColor="Black"/>
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="16,0,16,8">
+            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Segments}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:SegmentCategory">
+                        <Border StrokeShape="RoundRectangle 16"
+                                Padding="16,8"
+                                BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolToColorConverter}}"
+                                StrokeThickness="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:EventsViewModel}}, Path=SelectSegmentCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding Name}"
+                                   FontSize="14"
+                                   TextColor="{Binding IsSelected, Converter={StaticResource BoolToTextColorConverter}}" />
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Margin="16,0,16,8" Spacing="12">
+            <Label Text="Sélectionner la ville"
+                   FontSize="14"
+                   FontAttributes="Bold"
+                   TextColor="#333333" />
+            <Border StrokeShape="RoundRectangle 25" StrokeThickness="1" Stroke="#E0E0E0" Padding="4,0">
+                <Picker ItemsSource="{Binding Cities}"
+                        SelectedItem="{Binding SelectedCity}"
+                        FontSize="14"
+                        TextColor="Black" />
+            </Border>
+        </VerticalStackLayout>
+
+        <ActivityIndicator Grid.Row="3" 
+                           IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}" 
+                           HorizontalOptions="Center" 
+                           VerticalOptions="Center"
+                           Color="#6200EE" />
+
+        <Label Grid.Row="3"
+               Text="{Binding ErrorMessage}"
+               IsVisible="{Binding HasError}"
+               HorizontalOptions="Center"
+               VerticalOptions="Center"
+               TextColor="Gray"
+               FontSize="16"/>
+
+        <CollectionView Grid.Row="3" 
+                        ItemsSource="{Binding Events}" 
+                        Margin="16,8" 
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Event">
+                    <Grid RowDefinitions="Auto, Auto, Auto, Auto" Margin="0,0,0,24">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer 
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:EventsViewModel}}, Path=OpenEventCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+
+                        <Border Grid.Row="0" StrokeShape="RoundRectangle 12" StrokeThickness="0" HeightRequest="200" Margin="0,0,0,8">
+                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
+                        </Border>
+
+                        <Label Grid.Row="1" Text="{Binding Name}" FontAttributes="Bold" FontSize="18" TextColor="Black" LineBreakMode="TailTruncation" />
+
+                        <Label Grid.Row="2" FontSize="14" TextColor="#666666" Margin="0,2">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding DisplayDateTime}" />
+                                    <Span Text=" • " />
+                                    <Span Text="{Binding VenueName}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+
+                        <Border Grid.Row="3" StrokeShape="RoundRectangle 4" BackgroundColor="#F0F0F0" StrokeThickness="0" Padding="6,2" Margin="0,4,0,0" HorizontalOptions="Start">
+                            <Label Text="{Binding Genre}" FontSize="12" TextColor="#333333" />
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
